@@ -1,0 +1,11 @@
+# AIS Parser Dependencies
+# Instalacao: pip install -r requirements.txt
+
+# pyais - AIS/AIVDM decoder
+# Suporta todos os 27 tipos de mensagem AIS
+# https://github.com/M0r13n/pyais
+pyais>=2.0.0,<3.0.0
+
+# Dependencias de desenvolvimento (opcional)
+# pytest>=7.0.0
+# pytest-cov>=4.0.0
