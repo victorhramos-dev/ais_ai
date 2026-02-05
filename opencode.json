@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/schemas/opencode.json",
+  "instructions": ["CODE-STYLE.md", "TASKS.md"],
+  "permission": {
+    "skill": {
+      "*": "allow",
+      "ais-*": "allow"
+    }
+  },
+  "agent": {
+    "build": {
+      "permission": {
+        "skill": {
+          "ais-*": "allow"
+        }
+      }
+    },
+    "plan": {
+      "permission": {
+        "skill": {
+          "ais-*": "allow"
+        }
+      }
+    }
+  }
+}

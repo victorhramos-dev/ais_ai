@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ais-system
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ais-config
+  namespace: ais-system
+data:
+  APP_ENV: "production"
+  APP_DEBUG: "false"
+  APP_URL: "https://ais.example.com"
+  
+  # Database AIS
+  AIS_DB_CONNECTION: "pgsql"
+  AIS_DB_HOST: "ais-postgresql"
+  AIS_DB_PORT: "5432"
+  AIS_DB_DATABASE: "ais_database"
+  
+  # Redis
+  REDIS_HOST: "ais-redis"
+  REDIS_PORT: "6379"
+  
+  # Deduplicação
+  AIS_DEDUP_REDIS_TTL: "300"
+  AIS_DEDUP_BLOOM_CAPACITY: "1000000"
+  AIS_DEDUP_BLOOM_ERROR_RATE: "0.001"
+  
+  # Buffer
+  AIS_BUFFER_SIZE: "50"
+  AIS_BUFFER_TIMEOUT: "2"
+  
+  # Analysis
+  AIS_ANALYSIS_INTERVAL: "180"
+  AIS_ANALYSIS_BATCH_SIZE: "100"
+  
+  # Queue
+  QUEUE_CONNECTION: "redis"
+  
+  # WebSocket
+  REVERB_HOST: "0.0.0.0"
+  REVERB_PORT: "8080"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ais-secrets
+  namespace: ais-system
+type: Opaque
+stringData:
+  APP_KEY: "base64:GENERATE_YOUR_APP_KEY_HERE"
+  AIS_DB_USERNAME: "ais_user"
+  AIS_DB_PASSWORD: "CHANGE_ME_IN_PRODUCTION"
+  MINIMAX_API_KEY: "YOUR_MINIMAX_API_KEY"
+  MINIMAX_GROUP_ID: "YOUR_MINIMAX_GROUP_ID"

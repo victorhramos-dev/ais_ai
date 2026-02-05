@@ -1,0 +1,217 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ais-app
+  namespace: ais-system
+  labels:
+    app: ais
+    component: app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ais
+      component: app
+  template:
+    metadata:
+      labels:
+        app: ais
+        component: app
+    spec:
+      containers:
+        - name: php-fpm
+          image: ais-system/app:latest
+          ports:
+            - containerPort: 9000
+          envFrom:
+            - configMapRef:
+                name: ais-config
+            - secretRef:
+                name: ais-secrets
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          readinessProbe:
+            httpGet:
+              path: /api/ais/system/health
+              port: 9000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/ais/system/health
+              port: 9000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          volumeMounts:
+            - name: app-storage
+              mountPath: /var/www/storage
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            claimName: ais-storage-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ais-nginx
+  namespace: ais-system
+  labels:
+    app: ais
+    component: nginx
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ais
+      component: nginx
+  template:
+    metadata:
+      labels:
+        app: ais
+        component: nginx
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: ais-nginx-config
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ais-queue
+  namespace: ais-system
+  labels:
+    app: ais
+    component: queue
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ais
+      component: queue
+  template:
+    metadata:
+      labels:
+        app: ais
+        component: queue
+    spec:
+      containers:
+        - name: horizon
+          image: ais-system/app:latest
+          command: ["php", "artisan", "horizon"]
+          envFrom:
+            - configMapRef:
+                name: ais-config
+            - secretRef:
+                name: ais-secrets
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          volumeMounts:
+            - name: app-storage
+              mountPath: /var/www/storage
+      volumes:
+        - name: app-storage
+          persistentVolumeClaim:
+            claimName: ais-storage-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ais-receiver
+  namespace: ais-system
+  labels:
+    app: ais
+    component: receiver
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ais
+      component: receiver
+  template:
+    metadata:
+      labels:
+        app: ais
+        component: receiver
+    spec:
+      containers:
+        - name: receiver
+          image: ais-system/app:latest
+          command: ["php", "artisan", "ais:listen"]
+          envFrom:
+            - configMapRef:
+                name: ais-config
+            - secretRef:
+                name: ais-secrets
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ais-reverb
+  namespace: ais-system
+  labels:
+    app: ais
+    component: reverb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ais
+      component: reverb
+  template:
+    metadata:
+      labels:
+        app: ais
+        component: reverb
+    spec:
+      containers:
+        - name: reverb
+          image: ais-system/app:latest
+          command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ais-config
+            - secretRef:
+                name: ais-secrets
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
