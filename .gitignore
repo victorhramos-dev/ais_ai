@@ -1,0 +1,40 @@
+# Laravel .gitignore
+
+# Dependencies
+/node_modules
+/vendor
+npm-debug.log
+yarn-error.log
+
+# Laravel caches and logs
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+!/storage/framework/.gitignore
+!/storage/framework/cache/.gitignore
+!/storage/framework/sessions/.gitignore
+!/storage/framework/views/.gitignore
+!/storage/framework/workspaces/.gitignore
+!/storage/framework/logs/.gitignore
+.env
+.env.backup
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log*
+yarn-error.log*
+
+# IDEs and editors
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Laravel Pint
+.phpunit.cache
