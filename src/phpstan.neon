@@ -1,0 +1,41 @@
+includes:
+    - ./vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Nível de análise (0-9, onde 9 é mais rigoroso)
+    level: 5
+
+    # Diretórios a analisar
+    paths:
+        - app
+
+    # Diretórios a ignorar
+    excludePaths:
+        - app/Console/Kernel.php
+        - app/Exceptions/Handler.php
+
+    # Ignora erros de tipos genéricos em coleções (formato novo)
+    ignoreErrors:
+        # Deprecated options replacement
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics
+        
+        # Ignora erros de return type em Controllers que retornam Resources
+        - '#Method App\\Http\\Controllers\\API\\AIS\\.+Controller::.+ should return .+ but returns#'
+        
+        # Ignora erros de tipos em casts de Model
+        - '#Property App\\Models\\.+::\$casts type has no value type#'
+        
+        # Ignora acesso a propriedades em JsonResources (padrão Laravel)
+        - '#Access to an undefined property App\\Http\\Resources\\AIS\\.+::\$#'
+        
+        # Ignora offset sempre existe (falso positivo para arrays opcionais)
+        - '#Offset .+ on left side of \?\? always exists#'
+        
+        # Ignora constantes/propriedades não utilizadas (documentação ou uso futuro)
+        - '#Constant .+::PLACEHOLDERS is unused#'
+        - '#Constant .+::DEFAULT_TIME_WINDOW_MINUTES is unused#'
+        - '#Property .+::\$timeWindowMinutes is never read, only written#'
+
+    # Configuração específica para o Laravel
+    reportUnmatchedIgnoredErrors: false
